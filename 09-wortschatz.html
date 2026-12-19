@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic vocabulary – Fit in Englisch-Abitur</title><style>
+:root{--ink:#1d2b3a;--accent:#1f5f8b;--accent2:#c0392b;--soft:#eef4f8;--ok:#1e7d4f;--bad:#b03a2e;--line:#d5dee6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f7f9fb;line-height:1.55}
+header{background:var(--accent);color:#fff;padding:18px 20px}
+header .kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+header h1{margin:4px 0 2px;font-size:1.45rem}
+header p{margin:0;opacity:.9;font-size:.95rem}
+main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.card h2{margin:0 0 8px;font-size:1.1rem;color:var(--accent)}
+.task{font-weight:600;margin-bottom:8px}
+.opts label{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;background:#fff}
+.opts label:hover{background:var(--soft)}
+.opts input{margin-right:8px}
+select,input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid #9fb3c4;border-radius:6px;background:#fff}
+input[type=text]{min-width:240px}
+textarea{width:100%;min-height:110px}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;margin:6px 6px 0 0}
+button.sec{background:#5b6f80}
+button:disabled{opacity:.5;cursor:default}
+.fb{margin-top:8px;padding:8px 10px;border-radius:7px;display:none;font-size:.95rem}
+.fb.ok{display:block;background:#e3f4ea;color:var(--ok)}
+.fb.bad{display:block;background:#fbe9e7;color:var(--bad)}
+.text{background:var(--soft);border-left:4px solid var(--accent);padding:12px 14px;border-radius:6px;white-space:pre-wrap}
+.score{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--accent);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.luck{text-align:center;font-size:1.3rem;margin:26px 0 6px}
+.luck span{font-size:2rem;display:block}
+.gradeline{text-align:center;border:1px dashed #9fb3c4;border-radius:8px;padding:10px;margin:8px auto;max-width:520px}
+a{color:var(--accent)}
+.tag{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:.8rem;margin-right:4px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+footer{font-size:.8rem;color:#5b6f80;text-align:center;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid a.tile{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink)}
+.grid a.tile:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.grid a.tile b{color:var(--accent);display:block;margin-bottom:4px}
+@media print{.score,button{display:none}}
+</style></head>
+<body><header><div class="kicker">Modul 6 · Schwerpunktthema & Themenfelder</div><h1>Topic vocabulary</h1><p>On the Move · USA · UK – words you need for comment and analysis. <span class="tag" style="color:#1d2b3a">Level B2/C1</span></p></header>
+<main><p><a href="index.html">← Übersicht / overview</a></p>
+
+<div id="items"></div>
+<div class='gradeline'>Score: <b id='sc'>0 / 0</b> &nbsp;|&nbsp; erreichte Note: <b id='np'>0 NP</b><br><small>Umrechnung wie die Hörverstehens-Tabelle der Korrekturrichtlinien (Prozent → Notenpunkte)</small></div><div class='luck'><span>🍀</span>Good luck!</div>
+</main>
+<div class='score'><span>Score: <b id='sc2'>–</b></span><span><button onclick='checkAll()'>Check all</button><button class='sec' onclick='location.reload()'>Restart</button></span></div>
+<footer>Fit in – Englisch-Abitur in Leistungs- und Basisfach · Ulrich Schmalz, StD · Übungsmaterial für den Unterricht, Texte selbst verfasst (keine Originalprüfungstexte)</footer>
+<script>
+const S={items:[],done:{}};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function norm(s){return String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9äöüß' -]/g,' ').replace(/\s+/g,' ').trim()}
+function render(items,root){
+  S.items=items;
+  items.forEach((it,i)=>{
+    const c=document.createElement('div');c.className='card';c.id='it'+i;
+    let h='<div class="task">'+(i+1)+'. '+it.q+'</div>';
+    if(it.type==='mc'||it.type==='multi'){
+      const t=it.type==='mc'?'radio':'checkbox';
+      h+='<div class="opts">'+it.opts.map((o,j)=>'<label><input type="'+t+'" name="q'+i+'" value="'+j+'">'+o+'</label>').join('')+'</div>';
+    } else if(it.type==='gap'){
+      let k=0;
+      h+='<div>'+it.text.replace(/\{(\d+)\}/g,(m,n)=>{const ch=it.choices[+n];return '<select data-g="'+n+'"><option value="">…</option>'+ch.map((o,j)=>'<option value="'+j+'">'+esc(o)+'</option>').join('')+'</select>';})+'</div>';
+    } else if(it.type==='input'){
+      h+='<input type="text" autocomplete="off" spellcheck="false">';
+    } else if(it.type==='open'){
+      h+='<textarea placeholder="Write your answer here …"></textarea>';
+    }
+    h+='<div><button onclick="check('+i+')">Check</button>'+(it.type==='open'?'':'<button class="sec" onclick="reveal('+i+')">Show solution</button>')+'</div><div class="fb"></div>';
+    c.innerHTML=h;root.appendChild(c);
+  });
+  upd();
+}
+function check(i){
+  const it=S.items[i],c=document.getElementById('it'+i),fb=c.querySelector('.fb');let ok=false;
+  if(it.type==='mc'){const v=c.querySelector('input:checked');if(!v){fb.className='fb bad';fb.innerHTML='Please choose an answer.';return}ok=(+v.value===it.a);}
+  else if(it.type==='multi'){const v=[...c.querySelectorAll('input:checked')].map(x=>+x.value).sort().join(',');ok=(v===[...it.a].sort().join(','));}
+  else if(it.type==='gap'){const sels=[...c.querySelectorAll('select')];let n=0;sels.forEach(s=>{const g=+s.dataset.g;const r=(s.value!==''&&+s.value===it.a[g]);s.style.borderColor=r?'#1e7d4f':'#b03a2e';if(r)n++});ok=(n===sels.length);}
+  else if(it.type==='input'){const v=norm(c.querySelector('input').value);ok=it.accept.some(a=>{a=norm(a);return v===a||(it.contains&&v.includes(a))});}
+  else if(it.type==='open'){fb.className='fb ok';fb.innerHTML='<b>Model answer / checklist:</b><br>'+it.model;S.done[i]=null;upd();return;}
+  S.done[i]=ok;fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML=(ok?'✔ Correct. ':'✘ Not quite. ')+(it.fb||'');upd();
+}
+function reveal(i){
+  const it=S.items[i],c=document.getElementById('it'+i),fb=c.querySelector('.fb');let s='';
+  if(it.type==='mc')s=it.opts[it.a];
+  else if(it.type==='multi')s=it.a.map(j=>it.opts[j]).join(' • ');
+  else if(it.type==='gap')s=it.a.map((a,g)=>it.choices[g][a]).join(' • ');
+  else if(it.type==='input')s=it.accept[0];
+  if(S.done[i]===undefined)S.done[i]=false;
+  fb.className='fb bad';fb.innerHTML='<b>Solution:</b> '+s+(it.fb?'<br>'+it.fb:'');upd();
+}
+function upd(){
+  const scored=S.items.filter(it=>it.type!=='open').length;
+  const right=Object.values(S.done).filter(v=>v===true).length;
+  const el=document.getElementById('sc');if(el)el.textContent=right+' / '+scored;
+  const p=scored?right/scored:0;const g=document.getElementById('np');
+  if(g){const t=[[.95,15],[.90,14],[.85,13],[.80,12],[.75,11],[.70,10],[.65,9],[.60,8],[.55,7],[.50,6],[.45,5],[.40,4],[.33,3],[.27,2],[.20,1]];let np=0;for(const [q,n] of t){if(p>=q-1e-9){np=n;break}}g.textContent=np+' NP';}
+}
+function checkAll(){S.items.forEach((it,i)=>{if(it.type!=='open')check(i)})}
+
+render([{"type": "input", "q": "a person who has been forced to leave their country because of war or persecution", "accept": ["refugee"]}, {"type": "input", "q": "a person who seeks protection in another country but whose case has not yet been decided (two words)", "accept": ["asylum seeker", "asylum-seeker"]}, {"type": "input", "q": "the process of becoming part of a new society (noun)", "accept": ["integration"]}, {"type": "input", "q": "the loss of one's original culture when adopting a new one (noun)", "accept": ["assimilation"]}, {"type": "input", "q": "money migrants send home to their families", "accept": ["remittances", "remittance"]}, {"type": "input", "q": "a group of people who live outside their country of origin but keep a connection to it", "accept": ["diaspora"]}, {"type": "input", "q": "treating someone as fundamentally different and not belonging ('us vs. them')", "accept": ["othering"]}, {"type": "input", "q": "the feeling of being at home and accepted (noun)", "accept": ["belonging", "sense of belonging"], "contains": true}, {"type": "gap", "q": "USA – ideals and reality", "text": "The Declaration of Independence promises 'life, liberty and the {0} of happiness'. The idea that anyone can succeed through hard work is called the American {1}. The image of the USA as a '{2} pot' has been replaced by the 'salad bowl'.", "choices": [["pursuit", "purpose", "persuasion"], ["Dream", "Promise", "Way"], ["boiling", "melting", "cooking"]], "a": [0, 0, 1]}, {"type": "gap", "q": "UK – Empire and postcolonial Britain", "text": "The {0} Generation came from the Caribbean to Britain after 1948. Many former colonies are now part of the {1}. The process of former colonies gaining independence is called {2}.", "choices": [["Elizabethan", "Windrush", "Mayflower"], ["Commonwealth", "Union Jack", "European Union"], ["devolution", "deregulation", "decolonisation"]], "a": [1, 0, 2]}, {"type": "gap", "q": "Collocations", "text": "to {0} a decision · to {1} a role · to {2} attention to · to {3} an effort", "choices": [["take part", "do", "make"], ["play", "do", "make"], ["give", "pay", "draw on"], ["make", "do", "give"]], "a": [2, 0, 1, 0]}, {"type": "mc", "q": "Which word describes having two or more cultural identities?", "opts": ["hybrid identity", "dual carriageway", "double standard", "bilateral agreement"], "a": 0}],document.getElementById('items'));
+(function(){const a=document.getElementById('sc'),b=document.getElementById('sc2');if(a&&b){new MutationObserver(()=>b.textContent=a.textContent).observe(a,{childList:true});b.textContent=a.textContent;}})();
+
+</script></body></html>

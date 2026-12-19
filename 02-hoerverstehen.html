@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listening: Northern Voices – Fit in Englisch-Abitur</title><style>
+:root{--ink:#1d2b3a;--accent:#1f5f8b;--accent2:#c0392b;--soft:#eef4f8;--ok:#1e7d4f;--bad:#b03a2e;--line:#d5dee6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f7f9fb;line-height:1.55}
+header{background:var(--accent);color:#fff;padding:18px 20px}
+header .kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+header h1{margin:4px 0 2px;font-size:1.45rem}
+header p{margin:0;opacity:.9;font-size:.95rem}
+main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.card h2{margin:0 0 8px;font-size:1.1rem;color:var(--accent)}
+.task{font-weight:600;margin-bottom:8px}
+.opts label{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;background:#fff}
+.opts label:hover{background:var(--soft)}
+.opts input{margin-right:8px}
+select,input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid #9fb3c4;border-radius:6px;background:#fff}
+input[type=text]{min-width:240px}
+textarea{width:100%;min-height:110px}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;margin:6px 6px 0 0}
+button.sec{background:#5b6f80}
+button:disabled{opacity:.5;cursor:default}
+.fb{margin-top:8px;padding:8px 10px;border-radius:7px;display:none;font-size:.95rem}
+.fb.ok{display:block;background:#e3f4ea;color:var(--ok)}
+.fb.bad{display:block;background:#fbe9e7;color:var(--bad)}
+.text{background:var(--soft);border-left:4px solid var(--accent);padding:12px 14px;border-radius:6px;white-space:pre-wrap}
+.score{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--accent);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.luck{text-align:center;font-size:1.3rem;margin:26px 0 6px}
+.luck span{font-size:2rem;display:block}
+.gradeline{text-align:center;border:1px dashed #9fb3c4;border-radius:8px;padding:10px;margin:8px auto;max-width:520px}
+a{color:var(--accent)}
+.tag{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:.8rem;margin-right:4px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+footer{font-size:.8rem;color:#5b6f80;text-align:center;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid a.tile{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink)}
+.grid a.tile:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.grid a.tile b{color:var(--accent);display:block;margin-bottom:4px}
+@media print{.score,button{display:none}}
+</style></head>
+<body><header><div class="kicker">Modul 1 · Hörverstehen (Teil I)</div><h1>Listening: Northern Voices</h1><p>Exam simulation with multiple choice, matching and short answers. <span class="tag" style="color:#1d2b3a">Level B2/C1</span></p></header>
+<main><p><a href="index.html">← Übersicht / overview</a></p>
+
+<div class='card'><h2>Situation</h2>You are going to hear a short radio feature about a community project in Leeds. First read the tasks (45 seconds). Then listen <b>twice</b> – as in the exam. The recording uses your browser's speech synthesis (best in Chrome/Edge/Safari).<br><br>
+<button id='play' onclick='playAll()'>▶ Play recording</button><button class='sec' onclick='speechSynthesis.cancel()'>■ Stop</button> <span id='plays'>Plays left: 2</span>
+<details style='margin-top:10px'><summary>Transcript (only after the task!)</summary><div class='text' id='tr'></div></details></div>
+<div id="items"></div>
+<div class='gradeline'>Score: <b id='sc'>0 / 0</b> &nbsp;|&nbsp; erreichte Note: <b id='np'>0 NP</b><br><small>Umrechnung wie die Hörverstehens-Tabelle der Korrekturrichtlinien (Prozent → Notenpunkte)</small></div><div class='luck'><span>🍀</span>Good luck!</div>
+</main>
+<div class='score'><span>Score: <b id='sc2'>–</b></span><span><button onclick='checkAll()'>Check all</button><button class='sec' onclick='location.reload()'>Restart</button></span></div>
+<footer>Fit in – Englisch-Abitur in Leistungs- und Basisfach · Ulrich Schmalz, StD · Übungsmaterial für den Unterricht, Texte selbst verfasst (keine Originalprüfungstexte)</footer>
+<script>
+const S={items:[],done:{}};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function norm(s){return String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9äöüß' -]/g,' ').replace(/\s+/g,' ').trim()}
+function render(items,root){
+  S.items=items;
+  items.forEach((it,i)=>{
+    const c=document.createElement('div');c.className='card';c.id='it'+i;
+    let h='<div class="task">'+(i+1)+'. '+it.q+'</div>';
+    if(it.type==='mc'||it.type==='multi'){
+      const t=it.type==='mc'?'radio':'checkbox';
+      h+='<div class="opts">'+it.opts.map((o,j)=>'<label><input type="'+t+'" name="q'+i+'" value="'+j+'">'+o+'</label>').join('')+'</div>';
+    } else if(it.type==='gap'){
+      let k=0;
+      h+='<div>'+it.text.replace(/\{(\d+)\}/g,(m,n)=>{const ch=it.choices[+n];return '<select data-g="'+n+'"><option value="">…</option>'+ch.map((o,j)=>'<option value="'+j+'">'+esc(o)+'</option>').join('')+'</select>';})+'</div>';
+    } else if(it.type==='input'){
+      h+='<input type="text" autocomplete="off" spellcheck="false">';
+    } else if(it.type==='open'){
+      h+='<textarea placeholder="Write your answer here …"></textarea>';
+    }
+    h+='<div><button onclick="check('+i+')">Check</button>'+(it.type==='open'?'':'<button class="sec" onclick="reveal('+i+')">Show solution</button>')+'</div><div class="fb"></div>';
+    c.innerHTML=h;root.appendChild(c);
+  });
+  upd();
+}
+function check(i){
+  const it=S.items[i],c=document.getElementById('it'+i),fb=c.querySelector('.fb');let ok=false;
+  if(it.type==='mc'){const v=c.querySelector('input:checked');if(!v){fb.className='fb bad';fb.innerHTML='Please choose an answer.';return}ok=(+v.value===it.a);}
+  else if(it.type==='multi'){const v=[...c.querySelectorAll('input:checked')].map(x=>+x.value).sort().join(',');ok=(v===[...it.a].sort().join(','));}
+  else if(it.type==='gap'){const sels=[...c.querySelectorAll('select')];let n=0;sels.forEach(s=>{const g=+s.dataset.g;const r=(s.value!==''&&+s.value===it.a[g]);s.style.borderColor=r?'#1e7d4f':'#b03a2e';if(r)n++});ok=(n===sels.length);}
+  else if(it.type==='input'){const v=norm(c.querySelector('input').value);ok=it.accept.some(a=>{a=norm(a);return v===a||(it.contains&&v.includes(a))});}
+  else if(it.type==='open'){fb.className='fb ok';fb.innerHTML='<b>Model answer / checklist:</b><br>'+it.model;S.done[i]=null;upd();return;}
+  S.done[i]=ok;fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML=(ok?'✔ Correct. ':'✘ Not quite. ')+(it.fb||'');upd();
+}
+function reveal(i){
+  const it=S.items[i],c=document.getElementById('it'+i),fb=c.querySelector('.fb');let s='';
+  if(it.type==='mc')s=it.opts[it.a];
+  else if(it.type==='multi')s=it.a.map(j=>it.opts[j]).join(' • ');
+  else if(it.type==='gap')s=it.a.map((a,g)=>it.choices[g][a]).join(' • ');
+  else if(it.type==='input')s=it.accept[0];
+  if(S.done[i]===undefined)S.done[i]=false;
+  fb.className='fb bad';fb.innerHTML='<b>Solution:</b> '+s+(it.fb?'<br>'+it.fb:'');upd();
+}
+function upd(){
+  const scored=S.items.filter(it=>it.type!=='open').length;
+  const right=Object.values(S.done).filter(v=>v===true).length;
+  const el=document.getElementById('sc');if(el)el.textContent=right+' / '+scored;
+  const p=scored?right/scored:0;const g=document.getElementById('np');
+  if(g){const t=[[.95,15],[.90,14],[.85,13],[.80,12],[.75,11],[.70,10],[.65,9],[.60,8],[.55,7],[.50,6],[.45,5],[.40,4],[.33,3],[.27,2],[.20,1]];let np=0;for(const [q,n] of t){if(p>=q-1e-9){np=n;break}}g.textContent=np+' NP';}
+}
+function checkAll(){S.items.forEach((it,i)=>{if(it.type!=='open')check(i)})}
+
+render([{"type": "mc", "q": "When and where does the Welcome Table meet?", "opts": ["Every Tuesday in a community centre", "Every Thursday evening in the central library", "Every weekend in a café", "Once a month at the town hall"], "a": 1}, {"type": "input", "q": "How many people came to the very first meeting? (number)", "accept": ["seven", "7"]}, {"type": "mc", "q": "According to Amira, the main aim of the Welcome Table is …", "opts": ["to prepare people for official language tests", "to build confidence and friendships through everyday conversation", "to teach English grammar systematically", "to help people find flats"], "a": 1}, {"type": "input", "q": "What was Graham's job before he retired? (max. 3 words)", "accept": ["geography teacher", "a geography teacher", "teacher"], "contains": true}, {"type": "mc", "q": "What surprised Graham most?", "opts": ["How little the newcomers knew about Leeds", "That he learned more than he taught", "That the groups were so large", "That nobody wanted to talk about football"], "a": 1}, {"type": "mc", "q": "Why did Tomás miss a job interview?", "opts": ["His bus was late", "He misunderstood the time on the phone", "He did not have a CV", "He went to the wrong city"], "a": 1}, {"type": "input", "q": "What does Tomás do as a volunteer now? (key words)", "accept": ["job applications", "applications", "help with job applications"], "contains": true}, {"type": "multi", "q": "Which current problems of the project are mentioned? (Choose two.)", "opts": ["The room is too small on busy evenings", "Volunteers are leaving", "Money for childcare has run out", "The library wants to close the project", "Too few people come"], "a": [0, 2]}],document.getElementById('items'));
+(function(){const a=document.getElementById('sc'),b=document.getElementById('sc2');if(a&&b){new MutationObserver(()=>b.textContent=a.textContent).observe(a,{childList:true});b.textContent=a.textContent;}})();
+const SCRIPT=[["A", "Good evening and welcome to 'Northern Voices'. Tonight we're visiting a small project in Leeds that meets every Thursday evening in the central library. It's called the Welcome Table, and it brings together people who have just arrived in Britain and local volunteers. I'm talking to its founder, Amira Hassan. Amira, how did it all start?"], ["B", "Well, I came to Leeds from Sudan eleven years ago, and I remember how lonely the first winter was. I had English from school, but I had nobody to practise with. Textbooks don't teach you how to chat at a bus stop. So in 2019 I put a notice in the library, and seven people came to our first meeting. Now we usually have about forty."], ["A", "And what actually happens at the table?"], ["B", "It's not a classroom. There are no grammar tests. People sit in small groups, drink tea and talk about ordinary things – renting a flat, going to the doctor, football. The point is confidence, and friendships. Language comes with that."], ["A", "One of the volunteers is Graham, a retired geography teacher. Graham, what made you join?"], ["C", "Honestly, I thought I would be the one doing the teaching. But I've learnt far more than I've taught. People have shown me my own city through new eyes – which bus routes are cheapest, which shops sell spices I'd never heard of. It's turned my idea of who 'belongs' here upside down."], ["A", "Tomás, you came from Colombia two years ago. What was hardest at the beginning?"], ["D", "The phone. Face to face I could understand people, but on the phone, with the Yorkshire accent and no gestures, I was lost. I once missed a job interview because I misunderstood the time. Here we practised phone calls again and again. Now I volunteer myself – I help newcomers with their job applications."], ["A", "Amira, what's the biggest challenge for the project now?"], ["B", "Space and money. The room is simply too small on busy evenings, and a small grant we had for childcare ran out in the spring. Without childcare many mothers can't come. So we're looking for a new sponsor."], ["A", "Amira Hassan, Graham and Tomás, thank you. If you'd like to get involved, details are on our website."]];
+let plays=2;document.getElementById('tr').textContent=SCRIPT.map(x=>({A:'Presenter',B:'Amira',C:'Graham',D:'Tomás'}[x[0]])+': '+x[1]).join('\n\n');
+function voicesEN(){return speechSynthesis.getVoices().filter(v=>/^en(-|_)/i.test(v.lang))}
+function playAll(){if(plays<=0){alert('In the exam you hear the recording twice only.');return}plays--;document.getElementById('plays').textContent='Plays left: '+plays;
+ speechSynthesis.cancel();const vs=voicesEN();const pick={A:0,B:1,C:2,D:3};
+ SCRIPT.forEach(([s,t])=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(vs.length){u.voice=vs[pick[s]%vs.length]}u.rate=s==='C'?0.92:0.97;u.pitch={A:1,B:1.1,C:0.8,D:0.95}[s];speechSynthesis.speak(u)});}
+speechSynthesis.onvoiceschanged=()=>{};
+</script></body></html>
